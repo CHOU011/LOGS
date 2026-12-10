@@ -104,6 +104,8 @@ body{
   border:1px solid rgba(0,0,0,.3);flex:none}
 .lay.done{opacity:.32}
 .lay.next{outline:2px solid var(--cheese);outline-offset:1px}
+.lay.dr{background:rgba(120,190,255,.22)!important;border-color:rgba(140,200,255,.5);
+  color:#bfe4ff;font-size:8px;width:auto;min-width:17px;padding:0 3px;letter-spacing:-.02em}
 .pat{height:4px;border-radius:3px;background:#3a2a20;overflow:hidden}
 .pat>i{display:block;height:100%;width:100%;transform-origin:left center;
   background:linear-gradient(90deg,#7fd36a,#f4c76a);border-radius:3px}
@@ -159,28 +161,144 @@ body{
     radial-gradient(circle at 42% 62%,#fff2cf 1.2px,transparent 1.4px),
     radial-gradient(circle at 62% 62%,#fff2cf 1.2px,transparent 1.4px)}
 
-/* 烤架 */
+/* ================= 烤架 ================= */
 .grill{flex:none;display:flex;gap:7px;justify-content:center;align-items:flex-end}
-.slot{position:relative;width:66px;height:58px;border-radius:10px;border:1px dashed rgba(240,190,120,.22);
-  background:#1e1611;cursor:pointer;overflow:hidden;display:grid;place-items:end center;
-  transition:border-color .15s}
-.slot:hover{border-color:rgba(240,190,120,.5)}
-.slot.has{border-style:solid;border-color:rgba(240,190,120,.35);background:#241a14}
-.slot .meal{font-size:20px;position:absolute;top:8px;left:50%;transform:translateX(-50%);
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.slot .plus{font-size:16px;color:rgba(240,190,120,.3);margin-bottom:16px}
-.bar{width:100%;height:7px;background:#150f0b;position:relative;overflow:hidden;flex:none}
+.slot{position:relative;width:72px;height:66px;border-radius:12px;
+  border:1px solid rgba(240,190,120,.16);background:
+    radial-gradient(70% 60% at 50% 20%,#241b15,#171009);
+  cursor:pointer;overflow:hidden;
+  transition:border-color .15s, box-shadow .15s}
+.slot:hover{border-color:rgba(240,190,120,.45)}
+.slot.has{border-color:rgba(240,190,120,.34)}
+.slot.good{border-color:rgba(127,211,106,.5);box-shadow:0 0 14px rgba(127,211,106,.16) inset}
+.slot.over{border-color:rgba(232,155,63,.5)}
+.slot.burnt{border-color:rgba(150,60,50,.6)}
+
+/* 铁板 */
+.pan{position:absolute;left:50%;top:46%;width:58px;height:44px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 40% 32%,#4b4138,#2b241e 58%,#15100c 100%);
+  box-shadow:inset 0 0 0 2px #3b332b, inset 0 0 14px rgba(0,0,0,.85),
+    0 2px 5px rgba(0,0,0,.5)}
+.pan::before{content:"";position:absolute;inset:5px;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,
+    rgba(255,255,255,.02) 0 2px, transparent 2px 4px)}
+/* 灶火 */
+.heat{position:absolute;left:50%;top:46%;width:54px;height:42px;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,150,50,.7),rgba(255,90,20,.18) 60%,transparent 72%);
+  will-change:opacity}
+.slot.has .heat{animation:heatPulse 1.5s ease-in-out infinite}
+@keyframes heatPulse{0%,100%{opacity:.22}50%{opacity:.62}}
+
+/* 肉饼 */
+.patty{position:absolute;left:50%;top:46%;width:38px;height:26px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#d99a9a,#c07c7c 60%,#a96666);
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.45);
+  transition:background .45s ease, box-shadow .45s ease;opacity:0}
+.slot.has .patty{opacity:1}
+.slot[data-stage="good"] .patty{
+  background:radial-gradient(circle at 38% 32%,#a9703f,#7d4c2d 60%,#5d3620)}
+.slot[data-stage="over"] .patty{
+  background:radial-gradient(circle at 38% 32%,#7a4a26,#57311a 60%,#3b2010);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.5),0 0 10px rgba(255,120,30,.35)}
+.slot[data-stage="burnt"] .patty{
+  background:radial-gradient(circle at 38% 32%,#3a2a1e,#241812 62%,#140d0a);
+  box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
+
+/* 滋滋作响的油星 */
+.sz{position:absolute;width:3px;height:3px;border-radius:50%;
+  background:radial-gradient(circle,#fff1c9,#ffb347);opacity:0;pointer-events:none;
+  will-change:transform,opacity}
+.slot.has .sz{animation:szUp 1.5s linear infinite}
+.sz:nth-child(1){left:26%;top:52%}
+.sz:nth-child(2){left:62%;top:48%;animation-delay:.5s}
+.sz:nth-child(3){left:46%;top:58%;animation-delay:1s}
+@keyframes szUp{
+  0%{transform:translateY(0) scale(1);opacity:0}
+  15%{opacity:.95}
+  100%{transform:translateY(-26px) scale(.35);opacity:0}
+}
+
+/* 焦了冒烟 */
+.smoke{position:absolute;width:14px;height:14px;border-radius:50%;left:50%;top:34%;
+  transform:translate(-50%,0);background:radial-gradient(circle,rgba(120,120,120,.55),transparent 70%);
+  opacity:0;pointer-events:none;will-change:transform,opacity}
+.slot[data-stage="over"] .smoke{animation:smokeUp 2s ease-out infinite}
+.slot[data-stage="burnt"] .smoke{animation:smokeUp 1.2s ease-out infinite}
+@keyframes smokeUp{
+  0%{transform:translate(-50%,6px) scale(.5);opacity:0}
+  25%{opacity:.6}
+  100%{transform:translate(-50%,-28px) scale(1.6);opacity:0}
+}
+
+.slot .plus{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  font-size:17px;color:rgba(240,190,120,.28)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:#0f0a07;overflow:hidden}
 .bar .safe{position:absolute;top:0;bottom:0;background:rgba(127,211,106,.22)}
 .bar .fill{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left center;
   transform:scaleX(0);background:#e8563f}
 .slot.good .fill{background:#7fd36a}
 .slot.over .fill{background:#e89b3f}
 .slot.burnt .fill{background:#7a3a33}
-.qtip{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:8.5px;
+.qtip{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);font-size:8.5px;
   letter-spacing:.08em;font-weight:700}
 .inv{display:flex;gap:5px;justify-content:center;flex:none;font-size:10px;color:var(--dim);
   min-height:15px;align-items:center}
 .inv b{color:var(--good)}
+
+/* ================= 饮料台 ================= */
+.drinkbar{flex:none;display:flex;gap:6px;justify-content:center;align-items:center;
+  padding:6px 4px;border-radius:12px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#1a1310,#150f0b);position:relative}
+.drinkbar.off{opacity:.32}
+.drinkbar.off .cup{border-style:dashed}
+.drinkbar .dlabel{position:absolute;left:8px;top:-7px;font-size:8px;letter-spacing:.16em;
+  color:var(--dim);background:#150f0b;padding:0 5px}
+
+/* 杯子 */
+.cup{position:relative;width:42px;height:52px;flex:none;overflow:hidden;
+  border:2px solid rgba(240,190,120,.4);border-top-width:1px;
+  border-radius:5px 5px 11px 11px;background:rgba(255,255,255,.045);
+  box-shadow:inset 0 0 10px rgba(255,255,255,.05)}
+.cup .liq{position:absolute;left:0;right:0;bottom:0;height:0;
+  transition:height .3s cubic-bezier(.2,1.2,.4,1), background .3s;
+  background:#5a2d12}
+.cup .liq::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:rgba(255,255,255,.18);border-radius:50%}
+.cup .cub{position:absolute;width:10px;height:10px;border-radius:2.5px;
+  background:linear-gradient(140deg,rgba(225,245,255,.95),rgba(160,205,235,.7));
+  border:1px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.35);
+  animation:iceDrop .28s cubic-bezier(.2,1.6,.5,1)}
+@keyframes iceDrop{from{transform:translateY(-14px) rotate(-30deg);opacity:0}
+  to{transform:none;opacity:1}}
+.cup .straw{position:absolute;left:60%;top:2px;width:3px;height:26px;
+  background:linear-gradient(180deg,#e8563f,#b83b28);border-radius:2px;transform:rotate(9deg);
+  opacity:0;transition:opacity .2s}
+.cup.poured .straw{opacity:1}
+
+/* 调料按钮 */
+.dbtn{position:relative;width:44px;height:44px;border-radius:11px;border:1px solid var(--line);
+  background:#241a14;color:var(--text);cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:.13s;padding:0}
+.dbtn:hover:not(:disabled){border-color:var(--line2);background:#33251c;transform:translateY(-2px)}
+.dbtn:active:not(:disabled){transform:scale(.94)}
+.dbtn .e{font-size:16px;line-height:1}
+.dbtn .n{font-size:8px;color:var(--dim);letter-spacing:.02em}
+.dbtn:disabled{opacity:.32;cursor:not-allowed}
+.dbtn.on{border-color:rgba(244,199,106,.75);background:rgba(244,199,106,.16);
+  box-shadow:0 0 12px rgba(244,199,106,.22)}
+.dbtn.ice{border-color:rgba(160,210,255,.4);background:rgba(140,200,255,.1)}
+.dbtn.ice:hover:not(:disabled){border-color:rgba(180,225,255,.75);background:rgba(140,200,255,.2)}
+.dbtn .cnt{position:absolute;top:-5px;right:-4px;min-width:15px;height:15px;border-radius:8px;
+  background:#5aa9e8;color:#04121c;font-size:9px;font-weight:800;display:grid;place-items:center;
+  padding:0 3px}
+.drinkbar .spill{width:30px;height:44px;border-radius:9px;border:1px solid var(--line);
+  background:transparent;color:var(--dim);cursor:pointer;font-size:13px;font-family:inherit;
+  transition:.13s}
+.drinkbar .spill:hover{color:var(--bad);border-color:rgba(229,86,74,.45)}
 .inv .raw{color:#e8b03f}
 .inv .bad{color:var(--bad)}
 
@@ -300,7 +418,17 @@ body{
   .ing .n{font-size:8px}
   .ing .kb{display:none}
   .ings{gap:4px}
-  .slot{width:58px;height:52px}
+  .slot{width:60px;height:58px}
+  .pan{width:50px;height:38px}
+  .heat{width:46px;height:36px}
+  .patty{width:33px;height:22px}
+  .drinkbar{gap:4px;padding:5px 3px}
+  .cup{width:36px;height:44px}
+  .dbtn{width:38px;height:38px;border-radius:9px}
+  .dbtn .e{font-size:14px}
+  .dbtn .n{font-size:7px}
+  .drinkbar .spill{width:24px;height:38px;font-size:11px}
+  .drinkbar .dlabel{display:none}
   .seq .sl{width:20px;height:20px;font-size:11px}
   .top{gap:10px;padding:7px 12px}
   .money .v{font-size:15px}
@@ -339,6 +467,7 @@ body{
       </div>
       <div class="inv" id="inv"></div>
       <div class="grill" id="grill"></div>
+      <div class="drinkbar" id="drinkbar"></div>
       <div class="ings" id="ings"></div>
       <div class="actions">
         <button class="btn serve" id="btn-serve" disabled>出 餐</button>
@@ -374,6 +503,16 @@ const NAMES = ['小李','阿福','大张','王姨','老陈','小周','阿杰','�
 
 /* 烤制参数（秒） */
 const GRILL = { cook: 7.0, perfect: 0.70, over: 1.00, burnt: 1.35, max: 1.55 };
+
+/* 饮料 */
+const DRINKS = {
+  cola:  {name:'可乐',   e:'🥤', color:'#5a2d12', liq:'linear-gradient(180deg,#6b3416,#3d1a08)'},
+  oj:    {name:'橙汁',   e:'🧃', color:'#f0a020', liq:'linear-gradient(180deg,#ffb43c,#e07b10)'},
+  lemon: {name:'柠檬水', e:'🍋', color:'#d8e86a', liq:'linear-gradient(180deg,#eaf58a,#b9cc3f)'}
+};
+const DRINK_KEYS = ['cola','oj','lemon'];
+const ICE_LEVELS = [0, 2, 4];
+const ICE_NAME = {0:'去冰', 2:'少冰', 4:'多冰'};
 
 /* =========================================================
    1.5 彩蛋怪客
@@ -435,7 +574,9 @@ const CARDS = [
   {id:'steady',     name:'稳手', icon:'✋', max:2, rare:false,
    desc:function(l){ return '放错食材的惩罚减半（-' + (50*(l+1)) + '%）'; }},
   {id:'startcash',  name:'开门红包', icon:'💰', max:3, rare:false,
-   desc:function(l){ return '每天开门白拿 $' + (25*(l+1)); }}
+   desc:function(l){ return '每天开门白拿 $' + (25*(l+1)); }},
+  {id:'icemaker',   name:'制冰机', icon:'🧊', max:1, rare:true,
+   desc:function(){ return '加冰一键加到订单要求的数量，不用点多次'; }}
 ];
 
 /* =========================================================
@@ -466,6 +607,8 @@ const ACHS = [
   {id:'sp12',   name:'见怪不怪',      desc:'累计招待 12 位彩蛋怪客',      f:function(){ return S.st.specials >= 12; }},
   {id:'spall',  name:'怪客大全',      desc:'六种彩蛋怪客各招待一次',
    f:function(){ return SPECIALS.every(function(x){ return S.st['sp_' + x.id]; }); }},
+  {id:'bar50',  name:'调饮师',        desc:'累计做出 50 杯饮料',        f:function(){ return S.st.drinks >= 50; }},
+  {id:'ice20',  name:'多冰党',        desc:'做出 20 杯多冰',            f:function(){ return S.st.iced >= 20; }},
   {id:'win',    name:'街区之王',      desc:'达成第 ' + WIN_DAY + ' 天',  f:function(){ return S.won; }}
 ];
 function achCount(){ let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; }
@@ -497,10 +640,11 @@ function newState(){
     /* 统计（成就用） */
     st:{ served:0, perfect:0, burnt:0, errors:0, bestCombo:0, maxDay:1,
          daysOk:0, bestDaysOk:0, cash:0, perfectOrders:0, fastest:999, cards8:0,
-         specials:0, allSpecials:0 },
+         specials:0, allSpecials:0, drinks:0, iced:0 },
     won:false,
     customers:[], spawned:0, dayTotal:0, spawnT:0, dayTime:0,
     grill:[], stock:[],
+    cup:{ type:null, ice:0 },
     activeId:null, build:[], buildQ:[], orderStart:0,
     phase:'day', uid:1, sound:true, lastTick:Date.now()
   };
@@ -593,6 +737,20 @@ function orderPrice(order){
   const base = 6 + (order.length - 2) * 6;
   return Math.round(base * (1 + 0.05 * (S.day - 1)));
 }
+
+/* 饮料订单：从第 2 天起约 45% 的顾客会点一杯 */
+function makeDrink(){
+  if (S.day < 2) return null;
+  if (Math.random() > 0.45) return null;
+  return { t: pick(DRINK_KEYS), ice: pick(ICE_LEVELS) };
+}
+function drinkPrice(d){
+  return d ? Math.round((8 + d.ice * 2) * (1 + 0.05 * (S.day - 1))) : 0;
+}
+function cupOk(c){
+  if (!c || !c.drink) return true;
+  return S.cup.type === c.drink.t && S.cup.ice === c.drink.ice;
+}
 function makeSpecial(sp){
   const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul() * sp.pat;
   return {
@@ -617,13 +775,15 @@ function spawnCustomer(){
     setTimeout(function(){ beep(790, .12, 'triangle', .045); }, 115);
   } else {
     const order = makeOrder();
-    const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul();
+    const drink = makeDrink();
+    const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul() * (drink ? 1.12 : 1);
     c = {
       id: S.uid++,
       face: pick(FACES),
       name: pick(NAMES),
       order: order,
-      price: orderPrice(order),
+      drink: drink,
+      price: orderPrice(order) + drinkPrice(drink),
       patience: pm,
       pmax: pm
     };
@@ -702,6 +862,7 @@ function activeCustomer(){
 function setActive(id){
   S.activeId = id;
   S.build = []; S.buildQ = [];
+  S.cup = { type: null, ice: 0 };
   S.orderStart = Date.now();
   renderAll();
 }
@@ -756,6 +917,13 @@ function serve(){
     toast('还没堆完（' + S.build.length + '/' + c.order.length + '）', 'bad');
     return;
   }
+  if (!cupOk(c)){
+    const d = c.drink;
+    toast('饮料不对：要 ' + DRINKS[d.t].name + ' · ' + ICE_NAME[d.ice] +
+      '（' + d.ice + ' 块冰）', 'bad');
+    beep(180, .12, 'square', .05);
+    return;
+  }
   // 品质
   let qmul = 1;
   for (const q of S.buildQ){
@@ -800,6 +968,12 @@ function serve(){
     if (SPECIALS.every(function(x){ return S.st['sp_' + x.id]; })) S.st.allSpecials = 1;
   }
 
+  /* 饮料统计 */
+  if (c.drink){
+    S.st.drinks++;
+    if (c.drink.ice >= 4) S.st.iced++;
+  }
+
   const rect = $('plate').getBoundingClientRect();
   floatText('+$' + gain, rect.left + rect.width / 2, rect.top + rect.height * 0.4, false);
   beep(700, .1, 'sine', .06);
@@ -808,6 +982,7 @@ function serve(){
   S.customers = S.customers.filter(function(x){ return x.id !== c.id; });
   S.activeId = null;
   S.build = []; S.buildQ = [];
+  S.cup = { type: null, ice: 0 };
   nextActive();
   renderAll();
   checkAch();
@@ -817,6 +992,7 @@ function nextActive(){
   if (S.activeId != null && activeCustomer()) return;
   S.activeId = S.customers.length ? S.customers[0].id : null;
   S.build = []; S.buildQ = [];
+  S.cup = { type: null, ice: 0 };
   S.orderStart = Date.now();
 }
 function clearPlate(){
@@ -864,6 +1040,7 @@ function startDay(){
   S.stock = [];
   S.activeId = null;
   S.build = []; S.buildQ = [];
+  S.cup = { type: null, ice: 0 };
   S.orderStart = 0;
   S.lastTick = Date.now();
   if (S.day > S.st.maxDay) S.st.maxDay = S.day;
@@ -1048,9 +1225,14 @@ function renderAll(){
   renderGrill();
   renderIngs();
   renderInv();
+  renderDrink();
   renderTop();
+  updateServeBtn();
+}
+
+function updateServeBtn(){
   const c = activeCustomer();
-  const can = !!(c && S.build.length === c.order.length);
+  const can = !!(c && S.build.length === c.order.length && cupOk(c));
   const sb = $('btn-serve');
   if (sb._on !== can){ sb._on = can; sb.disabled = !can; }
 }
@@ -1132,6 +1314,11 @@ function renderQueue(){
     const order = c.order.map(function(g){
       return '<span class="lay" style="background:' + ING[g].col + '">' + ING[g].e + '</span>';
     }).join('');
+    const drink = c.drink
+      ? '<span class="lay dr" title="' + DRINKS[c.drink.t].name + ' · ' +
+          ICE_NAME[c.drink.ice] + '">' + DRINKS[c.drink.t].e +
+          (c.drink.ice ? '❄' + c.drink.ice : '') + '</span>'
+      : '';
     return '<div class="ticket' + (active ? ' active' : '') +
       (c.sp ? ' sp' : '') + (c.slam ? ' slam' : '') +
       '" data-cid="' + c.id + '">' +
@@ -1139,7 +1326,7 @@ function renderQueue(){
       '<span class="tk-name">' + c.name + '</span>' +
       (c.tag ? '<span class="tag">' + c.tag + '</span>' : '') +
       '<span class="tk-price">$' + c.price + '</span></div>' +
-      '<div class="tk-order">' + order + '</div>' +
+      '<div class="tk-order">' + order + drink + '</div>' +
       '<div class="pat"><i data-pat="' + c.id + '"></i></div></div>';
   }).join('');
   if (!S.customers.length) h += '<div style="font-size:11px;color:#9c8877;text-align:center;padding:16px 4px">等客人上门…</div>';
@@ -1227,8 +1414,14 @@ function renderGrill(){
       const el = document.createElement('div');
       el.className = 'slot';
       el.dataset.i = i;
-      el.innerHTML = '<span class="plus">+</span>' +
-        '<span class="meal" style="display:none">🥩</span>' +
+      el.dataset.stage = 'raw';
+      el.innerHTML =
+        '<div class="pan"></div>' +
+        '<div class="heat"></div>' +
+        '<div class="patty"></div>' +
+        '<span class="sz"></span><span class="sz"></span><span class="sz"></span>' +
+        '<div class="smoke"></div>' +
+        '<span class="plus">+</span>' +
         '<span class="qtip"></span>' +
         '<div class="bar"><div class="safe"></div><div class="fill"></div></div>';
       box.appendChild(el);
@@ -1247,7 +1440,6 @@ function renderGrill(){
       el._has = has;
       el.classList.toggle('has', has);
       el.querySelector('.plus').style.display = has ? 'none' : 'block';
-      el.querySelector('.meal').style.display = has ? 'block' : 'none';
     }
     if (writeSafe){
       const safe = el.querySelector('.safe');
@@ -1294,6 +1486,104 @@ function renderInv(){
   $('inv').innerHTML = h;
 }
 let invSig = '';
+let drinkBuilt = false, drinkSig = '';
+const ICE_POS = [[4,38],[24,38],[4,26],[24,26],[14,14]];
+
+function buildDrink(){
+  const bar = $('drinkbar');
+  bar.innerHTML = '<span class="dlabel">饮料台</span>' +
+    '<div class="cup" id="cup"><div class="liq"></div><div class="straw"></div></div>' +
+    '<button class="dbtn ice" data-drink="ice">' +
+      '<span class="e">🧊</span><span class="n">加冰</span>' +
+      '<span class="cnt" id="icecnt" style="display:none">0</span></button>' +
+    DRINK_KEYS.map(function(k){
+      return '<button class="dbtn" data-drink="' + k + '">' +
+        '<span class="e">' + DRINKS[k].e + '</span>' +
+        '<span class="n">' + DRINKS[k].name + '</span></button>';
+    }).join('') +
+    '<button class="spill" data-drink="clear" title="倒掉">✕</button>';
+  drinkBuilt = true;
+  drinkSig = '';
+}
+
+function renderDrink(){
+  if (!drinkBuilt) buildDrink();
+  const bar = $('drinkbar');
+  const c = activeCustomer();
+  const need = c ? c.drink : null;
+
+  const sig = (need ? need.t + need.ice : 'none') + '|' + (S.cup.type || '-') + S.cup.ice;
+  if (sig === drinkSig) return;
+  drinkSig = sig;
+
+  bar.classList.toggle('off', !need);
+
+  const btns = bar.querySelectorAll('[data-drink]');
+  for (let i = 0; i < btns.length; i++){
+    const k = btns[i].dataset.drink;
+    const dis = !need;
+    if (btns[i]._d !== dis){ btns[i]._d = dis; btns[i].disabled = dis; }
+    if (k !== 'ice' && k !== 'clear'){
+      const on = S.cup.type === k;
+      if (btns[i]._on !== on){ btns[i]._on = on; btns[i].classList.toggle('on', on); }
+    }
+    if (k === 'clear'){
+      const empty = !S.cup.type && !S.cup.ice;
+      if (btns[i]._e !== empty){ btns[i]._e = empty; btns[i].disabled = empty || !need; }
+    }
+  }
+
+  /* 冰块数角标 */
+  const cnt = $('icecnt');
+  if (cnt){
+    cnt.textContent = S.cup.ice;
+    cnt.style.display = S.cup.ice > 0 ? 'grid' : 'none';
+  }
+
+  /* 杯子：冰块 + 液体 */
+  const cup = $('cup');
+  if (cup){
+    const cubes = cup.querySelectorAll('.cub');
+    if (cubes.length !== S.cup.ice){
+      for (let i = 0; i < cubes.length; i++) cubes[i].remove();
+      const cur = cup.querySelectorAll('.cub').length;
+      for (let i = cur; i < S.cup.ice; i++){
+        const d = document.createElement('div');
+        d.className = 'cub';
+        d.style.left = ICE_POS[i][0] + 'px';
+        d.style.top = ICE_POS[i][1] + 'px';
+        cup.appendChild(d);
+      }
+    }
+    const liq = cup.querySelector('.liq');
+    const has = !!S.cup.type;
+    liq.style.height = has ? '76%' : '0';
+    if (has) liq.style.background = DRINKS[S.cup.type].liq;
+    cup.classList.toggle('poured', has);
+  }
+}
+
+function drinkClick(k){
+  const c = activeCustomer();
+  if (!c || !c.drink){ toast('这位客人没点饮料', 'bad'); return; }
+  if (k === 'ice'){
+    if (C('icemaker')){
+      S.cup.ice = S.cup.ice >= 4 ? 0 : c.drink.ice;   // 制冰机：一键到订单要求
+    } else {
+      S.cup.ice = (S.cup.ice + 1) % 5;
+    }
+    beep(900, .05, 'sine', .04);
+  } else if (k === 'clear'){
+    S.cup = { type: null, ice: 0 };
+    beep(300, .07, 'square', .035);
+  } else {
+    S.cup.type = S.cup.type === k ? null : k;
+    beep(520, .06, 'sine', .04);
+  }
+  drinkSig = '';
+  renderDrink();
+  updateServeBtn();
+}
 
 /* 每帧刷新烤架进度（只写变化的值，避免持续重排） */
 function tickGrill(){
@@ -1313,6 +1603,7 @@ function tickGrill(){
         fill.style.transform = 'scaleX(0)';
         qtip.textContent = '';
         el.classList.remove('good','over','burnt');
+        el.dataset.stage = 'empty';
       }
       continue;
     }
@@ -1328,6 +1619,7 @@ function tickGrill(){
         fill.style.transform = 'scaleX(1)';
         el.classList.add('burnt');
         el.classList.remove('good','over');
+        el.dataset.stage = 'burnt';
       }
       if (d >= GRILL.max){
         S.grill[i] = null;
@@ -1348,6 +1640,7 @@ function tickGrill(){
       el.classList.toggle('good', good);
       el.classList.toggle('over', over);
       el.classList.remove('burnt');
+      el.dataset.stage = st;
       qtip.textContent = good ? '完美' : (d < pz[0] ? '生' : '过火');
     }
   }
@@ -1408,7 +1701,7 @@ function loop(){
     updatePatience();
     renderTop();
     const c = activeCustomer();
-    const canServe = !!(c && S.build.length === c.order.length);
+    const canServe = !!(c && S.build.length === c.order.length && cupOk(c));
     const sb = $('btn-serve');
     if (sb._on !== canServe){ sb._on = canServe; sb.disabled = !canServe; }
     if (!S.customers.length && S.spawned >= S.dayTotal) checkDayEnd();
@@ -1446,6 +1739,12 @@ $('ings').addEventListener('click', function(e){
   const b = e.target.closest ? e.target.closest('[data-ing]') : null;
   if (!b || b.disabled) return;
   addIng(b.dataset.ing);
+});
+
+$('drinkbar').addEventListener('click', function(e){
+  const b = e.target.closest ? e.target.closest('[data-drink]') : null;
+  if (!b || b.disabled) return;
+  drinkClick(b.dataset.drink);
 });
 
 $('btn-serve').addEventListener('click', serve);
@@ -1551,6 +1850,7 @@ window.__doImport = function(){
     S.ach = Object.assign({}, d.ach || {});
     S.st = Object.assign(newState().st, d.st || {});
     S.lastTick = Date.now();
+    reconcile();
     save();
     closeModal();
     boot2();
@@ -1564,6 +1864,28 @@ window.__doImport = function(){
 function save(){
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){}
 }
+/* 老存档迁移：早期版本没有 st 字段，从旧的顶层计数器反推，
+   否则结算页会出现「总资产 $x 但累计服务 0 位」这种自相矛盾 */
+function reconcile(){
+  const st = S.st || (S.st = newState().st);
+  st.served    = Math.max(st.served    || 0, S.served    || 0);
+  st.bestCombo = Math.max(st.bestCombo || 0, S.bestCombo || 0);
+  st.maxDay    = Math.max(st.maxDay    || 1, S.day       || 1);
+  st.cash      = Math.max(st.cash      || 0, S.cash      || 0);
+  st.perfect   = st.perfect   || 0;
+  st.burnt     = st.burnt     || 0;
+  st.errors    = st.errors    || 0;
+  st.specials  = st.specials  || 0;
+  st.perfectOrders = st.perfectOrders || 0;
+  st.daysOk    = st.daysOk    || 0;
+  st.bestDaysOk = Math.max(st.bestDaysOk || 0, st.daysOk);
+  st.fastest   = st.fastest   || 999;
+  st.cards8    = st.cards8    || 0;
+  st.allSpecials = st.allSpecials || 0;
+  st.drinks    = st.drinks    || 0;
+  st.iced      = st.iced      || 0;
+}
+
 function load(){
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -1577,6 +1899,7 @@ function load(){
     S.customers = Array.isArray(d.customers) ? d.customers : [];
     S.stock = Array.isArray(d.stock) ? d.stock : [];
     S.grill = Array.isArray(d.grill) ? d.grill : [];
+    reconcile();
     return true;
   } catch(e){ return false; }
 }
