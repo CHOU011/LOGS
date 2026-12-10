@@ -40,6 +40,10 @@ body{
 .money .k{font-size:9px;color:var(--dim);letter-spacing:.18em}
 .money .v{font-size:17px;font-weight:800;color:#b8f0a0}
 .money .v.hit{color:#7fd36a}
+.bank{display:flex;flex-direction:column;line-height:1.1}
+.bank .k{font-size:9px;color:var(--dim);letter-spacing:.18em}
+.bank .v{font-size:17px;font-weight:800;color:#ffd48a;
+  text-shadow:0 0 14px rgba(244,199,106,.35)}
 .sp{flex:1}
 .combo{display:flex;align-items:baseline;gap:4px;padding:4px 10px;border-radius:999px;
   border:1px solid rgba(244,199,106,.3);background:rgba(244,199,106,.08);transition:.2s}
@@ -77,6 +81,19 @@ body{
   border:1.5px solid rgba(229,86,74,.95);opacity:0}
 .ticket.hurry::after{animation:hurry 1s ease-in-out infinite}
 @keyframes hurry{0%,100%{opacity:0}50%{opacity:1}}
+/* 彩蛋怪客 */
+.ticket.sp{border-color:rgba(160,130,255,.55);
+  background:linear-gradient(150deg,rgba(120,90,220,.2),#2a1e18)}
+.ticket.sp.active{border-color:rgba(160,130,255,.9);
+  box-shadow:0 0 0 1px rgba(160,130,255,.4),0 6px 18px rgba(0,0,0,.35)}
+.ticket.sp .tk-face{background:rgba(120,90,220,.28);border-color:rgba(160,130,255,.45);
+  font-size:16px}
+.ticket.sp .tk-name{color:#d9ccff}
+.ticket .tag{margin-left:5px;font-size:8.5px;color:#c9b6ff;letter-spacing:.04em;
+  background:rgba(120,90,220,.28);padding:1px 5px;border-radius:4px;white-space:nowrap;flex:none}
+.ticket.slam{animation:slamIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slamIn{from{transform:translateX(-26px) scale(.9);opacity:0}
+  to{transform:none;opacity:1}}
 .tk-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .tk-face{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:15px;
   background:#3a2b21;border:1px solid var(--line);flex:none}
@@ -234,6 +251,24 @@ body{
 .card.rare{border-color:rgba(160,130,255,.45);background:linear-gradient(150deg,rgba(120,90,220,.16),#261c16)}
 .card.rare .ci{background:rgba(120,90,220,.2);border-color:rgba(160,130,255,.4)}
 
+/* 成就 */
+.achrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;
+  border:1px solid var(--line);background:#241a14;margin-bottom:6px;opacity:.45}
+.achrow.on{opacity:1;border-color:rgba(244,199,106,.42);
+  background:linear-gradient(140deg,rgba(244,199,106,.12),#241a14)}
+.achrow .ai{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;
+  font-size:14px;background:#33251c;border:1px solid var(--line)}
+.achrow.on .ai{background:rgba(244,199,106,.16);border-color:rgba(244,199,106,.4);
+  color:var(--cheese)}
+.achrow .an{font-size:12px;font-weight:700;letter-spacing:.04em}
+.achrow.on .an{color:#ffe9b8}
+.achrow .ad{font-size:10px;color:var(--dim);margin-top:1px}
+.achrow .am{margin-left:auto;font-size:10px;color:var(--dim)}
+.achrow.on .am{color:var(--good)}
+.achbar{height:5px;border-radius:3px;background:#2a1e17;overflow:hidden;margin:8px 0 12px}
+.achbar>i{display:block;height:100%;background:linear-gradient(90deg,#e8563f,#f4c76a);
+  border-radius:3px;transition:width .4s}
+
 /* 提示 */
 #toasts{position:fixed;left:50%;top:64px;transform:translateX(-50%);display:flex;
   flex-direction:column;gap:6px;z-index:90;pointer-events:none;align-items:center;width:100%}
@@ -283,11 +318,12 @@ body{
 <div class="app">
   <header class="top">
     <div class="day"><span class="k">第</span><span class="v" id="dayv">1 天</span></div>
-    <div class="money"><span class="k">今日营业额</span><span class="v" id="cashv">$0</span></div>
-    <div class="money"><span class="k">目标</span><span class="v" id="goalv" style="color:#c8a97a;font-size:13px">$100</span></div>
+    <div class="bank"><span class="k">总资产</span><span class="v" id="bankv">$0</span></div>
+    <div class="money"><span class="k">今日 / 目标</span><span class="v" id="cashv">$0</span></div>
     <div class="sp"></div>
     <div class="combo" id="combo"><span class="t">连击</span><span class="x" id="combov">×0</span></div>
-    <button class="iconbtn" id="btn-set">⚙</button>
+    <button class="iconbtn" id="btn-ach" title="成就">🏆</button>
+    <button class="iconbtn" id="btn-set" title="设置">⚙</button>
   </header>
   <div class="daybar"><i id="daybar"></i></div>
 
@@ -340,6 +376,41 @@ const NAMES = ['小李','阿福','大张','王姨','老陈','小周','阿杰','�
 const GRILL = { cook: 7.0, perfect: 0.70, over: 1.00, burnt: 1.35, max: 1.55 };
 
 /* =========================================================
+   1.5 彩蛋怪客
+   ========================================================= */
+const SPECIALS = [
+  {id:'ele', face:'🐘', name:'大象先生', tag:'我全都要', pay:72, pat:0.85,
+   order:['bun_b','patty','patty','patty','patty','bun_t'],
+   line:'四层肉饼，我吃得下。',
+   bye:'大象：够味！下次还来。'},
+
+  {id:'pen', face:'🐧', name:'南极企鹅', tag:'只吃青菜', pay:46, pat:1.35,
+   order:['bun_b','lettuce','lettuce','lettuce','lettuce','bun_t'],
+   line:'不要肉，谢谢。冰的更好。',
+   bye:'企鹅：凉凉的，很满意。'},
+
+  {id:'oct', face:'🐙', name:'章鱼大厨', tag:'摞到天花板', pay:64, pat:0.8,
+   order:['bun_b','patty','cheese','lettuce','patty','cheese','lettuce','bun_t'],
+   line:'让我看看你能叠多高。',
+   bye:'章鱼：结构不错，我认可。'},
+
+  {id:'dino', face:'🦖', name:'霸王龙', tag:'手短', pay:85, pat:0.5,
+   order:['bun_b','patty','bun_t'],
+   line:'低一点……我够不着。',
+   bye:'霸王龙：早该这么矮。'},
+
+  {id:'ali', face:'👽', name:'外星访客', tag:'光合作用', pay:58, pat:1.0,
+   order:['bun_b','cheese','lettuce','cheese','lettuce','bun_t'],
+   line:'带我去见你们的芝士。',
+   bye:'外星人：这个星球值得再来。'},
+
+  {id:'bun', face:'🍔', name:'面包怪', tag:'只要顶', pay:35, pat:1.6,
+   order:['bun_t'],
+   line:'……就要那个盖。',
+   bye:'面包怪：盖得正好。'}
+];
+
+/* =========================================================
    2. 卡牌（升级）
    ========================================================= */
 const CARDS = [
@@ -368,20 +439,69 @@ const CARDS = [
 ];
 
 /* =========================================================
-   3. 状态
+   2.5 成就
    ========================================================= */
+const WIN_DAY = 20;
+const ACHS = [
+  {id:'first',  name:'开张',          desc:'服务第 1 位顾客',            f:function(){ return S.st.served >= 1; }},
+  {id:'s10',    name:'十人斩',        desc:'累计服务 10 位顾客',         f:function(){ return S.st.served >= 10; }},
+  {id:'s50',    name:'百人斩',        desc:'累计服务 50 位顾客',         f:function(){ return S.st.served >= 50; }},
+  {id:'s200',   name:'老字号',        desc:'累计服务 200 位顾客',        f:function(){ return S.st.served >= 200; }},
+  {id:'p10',    name:'火候入门',      desc:'取出 10 块完美肉饼',         f:function(){ return S.st.perfect >= 10; }},
+  {id:'p100',   name:'火候大师',      desc:'取出 100 块完美肉饼',        f:function(){ return S.st.perfect >= 100; }},
+  {id:'c10',    name:'手不抖',        desc:'连击达到 10',                f:function(){ return S.st.bestCombo >= 10; }},
+  {id:'c25',    name:'心流',          desc:'连击达到 25',                f:function(){ return S.st.bestCombo >= 25; }},
+  {id:'clean',  name:'一丝不苟',      desc:'完成一单全部完美火候',        f:function(){ return S.st.perfectOrders >= 1; }},
+  {id:'fast',   name:'快枪手',        desc:'10 秒内完成一单',            f:function(){ return S.st.fastest <= 10; }},
+  {id:'d500',   name:'日入斗金',      desc:'单日营业额 $500',            f:function(){ return S.dayCash >= 500; }},
+  {id:'b2k',    name:'小有积蓄',      desc:'总资产 $2,000',              f:function(){ return S.cash >= 2000; }},
+  {id:'b10k',   name:'富甲一方',      desc:'总资产 $10,000',             f:function(){ return S.cash >= 10000; }},
+  {id:'burn5',  name:'烟熏火燎',      desc:'烤焦 5 块肉饼',              f:function(){ return S.st.burnt >= 5; }},
+  {id:'err20',  name:'手忙脚乱',      desc:'累计放错 20 次',             f:function(){ return S.st.errors >= 20; }},
+  {id:'full',   name:'铁人',          desc:'一天接待满 14 位顾客',        f:function(){ return S.dayServed >= 14; }},
+  {id:'chain5', name:'口碑',          desc:'连续 5 天达标',              f:function(){ return S.st.bestDaysOk >= 5; }},
+  {id:'day10',  name:'老主顾',        desc:'经营到第 10 天',             f:function(){ return S.st.maxDay >= 10; }},
+  {id:'card8',  name:'收藏家',        desc:'同时持有 8 张卡',            f:function(){ return S.st.cards8 >= 1; }},
+  {id:'sp1',    name:'什么都能吃',    desc:'招待 1 位彩蛋怪客',          f:function(){ return S.st.specials >= 1; }},
+  {id:'sp12',   name:'见怪不怪',      desc:'累计招待 12 位彩蛋怪客',      f:function(){ return S.st.specials >= 12; }},
+  {id:'spall',  name:'怪客大全',      desc:'六种彩蛋怪客各招待一次',
+   f:function(){ return SPECIALS.every(function(x){ return S.st['sp_' + x.id]; }); }},
+  {id:'win',    name:'街区之王',      desc:'达成第 ' + WIN_DAY + ' 天',  f:function(){ return S.won; }}
+];
+function achCount(){ let n = 0; for (const k in S.ach) if (S.ach[k]) n++; return n; }
+function achMul(){ return 1 + 0.01 * achCount(); }   // 每个成就 +1% 收入
+
+function checkAch(){
+  for (const a of ACHS){
+    if (S.ach[a.id]) continue;
+    let ok = false;
+    try { ok = a.f(); } catch(e){}
+    if (!ok) continue;
+    S.ach[a.id] = 1;
+    toast('成就 · ' + a.name, 'good');
+    beep(880, .1, 'sine', .05);
+  }
+}
 const SAVE_KEY = 'burger_incremental_v1';
 
+/* =========================================================
+   3. 状态
+   ========================================================= */
 function newState(){
   return {
-    v:1,
+    v:2,
     day:1, cash:0, dayCash:0, totalCash:0,
     combo:0, bestCombo:0, served:0, lost:0, retries:0,
-    dayServed:0, dayBestCombo:0,
-    cards:{},
+    dayServed:0, dayBestCombo:0, dayLost:0, dayErrors:0,
+    cards:{}, ach:{},
+    /* 统计（成就用） */
+    st:{ served:0, perfect:0, burnt:0, errors:0, bestCombo:0, maxDay:1,
+         daysOk:0, bestDaysOk:0, cash:0, perfectOrders:0, fastest:999, cards8:0,
+         specials:0, allSpecials:0 },
+    won:false,
     customers:[], spawned:0, dayTotal:0, spawnT:0, dayTime:0,
     grill:[], stock:[],
-    activeId:null, build:[], buildQ:[],
+    activeId:null, build:[], buildQ:[], orderStart:0,
     phase:'day', uid:1, sound:true, lastTick:Date.now()
   };
 }
@@ -473,20 +593,42 @@ function orderPrice(order){
   const base = 6 + (order.length - 2) * 6;
   return Math.round(base * (1 + 0.05 * (S.day - 1)));
 }
+function makeSpecial(sp){
+  const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul() * sp.pat;
+  return {
+    id: S.uid++, face: sp.face, name: sp.name, tag: sp.tag,
+    order: sp.order.slice(),
+    price: Math.round(sp.pay * (1 + 0.05 * (S.day - 1))),
+    patience: pm, pmax: pm, sp: sp.id, slam: true
+  };
+}
+
 function spawnCustomer(){
   if (S.spawned >= S.dayTotal) return;
   if (S.customers.length >= 4) return;
-  const order = makeOrder();
-  const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul();
-  S.customers.push({
-    id: S.uid++,
-    face: pick(FACES),
-    name: pick(NAMES),
-    order: order,
-    price: orderPrice(order),
-    patience: pm,
-    pmax: pm
-  });
+
+  let c;
+  const wantSpecial = S.day >= 2 && Math.random() < 0.16;
+  if (wantSpecial){
+    const sp = pick(SPECIALS);
+    c = makeSpecial(sp);
+    toast('！' + sp.name + ' 冲进来了：' + sp.line, 'good');
+    beep(520, .11, 'triangle', .05);
+    setTimeout(function(){ beep(790, .12, 'triangle', .045); }, 115);
+  } else {
+    const order = makeOrder();
+    const pm = Math.max(16, 46 - S.day * 1.1) * patienceMul();
+    c = {
+      id: S.uid++,
+      face: pick(FACES),
+      name: pick(NAMES),
+      order: order,
+      price: orderPrice(order),
+      patience: pm,
+      pmax: pm
+    };
+  }
+  S.customers.push(c);
   S.spawned++;
   S.spawnT = Math.max(2.2, rnd(3.2, 5.4) - S.day * 0.08);
 }
@@ -526,14 +668,18 @@ function takePatty(i){
 
   if (q === 'burnt'){
     S.grill[i] = null;
+    S.st.burnt++;
     toast('烤焦了，只能扔掉', 'bad');
     beep(120, .18, 'sawtooth', .05);
+    checkAch();
     return;
   }
   S.grill[i] = null;
   S.stock.push(q);
+  if (q === 'good') S.st.perfect++;
   beep(q === 'good' ? 660 : 440, .08, 'sine', .05);
   renderInv();
+  checkAch();
 }
 function takeBestPatty(){
   if (!S.stock.length) return null;
@@ -556,6 +702,7 @@ function activeCustomer(){
 function setActive(id){
   S.activeId = id;
   S.build = []; S.buildQ = [];
+  S.orderStart = Date.now();
   renderAll();
 }
 function addIng(ing, ev){
@@ -568,10 +715,13 @@ function addIng(ing, ev){
     // 放错了
     c.patience = Math.max(1, c.patience - errorPenalty());
     S.combo = 0;
+    S.st.errors++;
+    S.dayErrors++;
     shakeIng(ing);
     toast('顺序不对！要放 ' + ING[need].name, 'bad');
     beep(150, .12, 'square', .05);
     renderAll();
+    checkAch();
     return;
   }
   if (ing === 'patty'){
@@ -620,16 +770,35 @@ function serve(){
   const comboMul = 1 + comboStep() * Math.min(S.combo, 12);
   const base = c.price;
   const tip = base * speed * 0.55 * comboMul * tipMul();
-  const gain = Math.round((base + tip) * qmul);
+  const gain = Math.round((base + tip) * qmul * achMul());
 
   S.dayCash += gain;
   S.cash += gain;
   S.totalCash += gain;
   S.served++;
   S.dayServed++;
+  S.st.served++;
   S.combo++;
   if (S.combo > S.bestCombo) S.bestCombo = S.combo;
   if (S.combo > S.dayBestCombo) S.dayBestCombo = S.combo;
+  if (S.combo > S.st.bestCombo) S.st.bestCombo = S.combo;
+
+  /* 成就统计 */
+  if (S.buildQ.length && S.buildQ.every(function(q){ return q === 'good'; })) S.st.perfectOrders++;
+  const took = S.orderStart ? (Date.now() - S.orderStart) / 1000 : 999;
+  if (took < S.st.fastest) S.st.fastest = took;
+  if (S.cash > S.st.cash) S.st.cash = S.cash;
+  const nCards = Object.keys(S.cards).length;
+  if (nCards >= 8) S.st.cards8 = 1;
+
+  /* 彩蛋怪客 */
+  if (c.sp){
+    S.st.specials++;
+    S.st['sp_' + c.sp] = 1;
+    const sp = SPECIALS.find(function(x){ return x.id === c.sp; });
+    if (sp) toast(sp.bye, 'good');
+    if (SPECIALS.every(function(x){ return S.st['sp_' + x.id]; })) S.st.allSpecials = 1;
+  }
 
   const rect = $('plate').getBoundingClientRect();
   floatText('+$' + gain, rect.left + rect.width / 2, rect.top + rect.height * 0.4, false);
@@ -641,12 +810,14 @@ function serve(){
   S.build = []; S.buildQ = [];
   nextActive();
   renderAll();
+  checkAch();
   checkDayEnd();
 }
 function nextActive(){
   if (S.activeId != null && activeCustomer()) return;
   S.activeId = S.customers.length ? S.customers[0].id : null;
   S.build = []; S.buildQ = [];
+  S.orderStart = Date.now();
 }
 function clearPlate(){
   if (!S.build.length) return;
@@ -680,6 +851,8 @@ function startDay(){
   S.dayCash = 0;
   S.dayServed = 0;
   S.dayBestCombo = 0;
+  S.dayLost = 0;
+  S.dayErrors = 0;
   S.customers = [];
   S.spawned = 0;
   S.dayTotal = Math.min(14, 5 + S.day);
@@ -691,15 +864,38 @@ function startDay(){
   S.stock = [];
   S.activeId = null;
   S.build = []; S.buildQ = [];
+  S.orderStart = 0;
   S.lastTick = Date.now();
+  if (S.day > S.st.maxDay) S.st.maxDay = S.day;
   const bonus = 25 * L('startcash');
   if (bonus){ S.dayCash += bonus; S.cash += bonus; }
+  queueSig = '';
+  plateSig = '';
   renderAll();
   renderTop();
-  if (S.day === 1 && !C('__seen')){
+  if (S.day === 1 && !S.st.served){
     setTimeout(function(){ toast('点订单 → 按顺序叠 → 出餐'); }, 400);
   }
   save();
+}
+
+/* 续档：不重置当天进度，只把不能保留的东西（烤架）清掉 */
+function resumeDay(){
+  S.phase = 'day';
+  S.grill = [];
+  grillInit();
+  S.stock = [];
+  S.build = []; S.buildQ = [];
+  S.orderStart = Date.now();
+  if (!S.customers.length) S.activeId = null;
+  else if (!activeCustomer()) S.activeId = S.customers[0].id;
+  S.lastTick = Date.now();
+  queueSig = '';
+  plateSig = '';
+  renderAll();
+  renderTop();
+  checkDayEnd();
+  toast('欢迎回来 · 第 ' + S.day + ' 天');
 }
 function checkDayEnd(){
   if (S.spawned < S.dayTotal) return;
@@ -711,12 +907,34 @@ function checkDayEnd(){
 function showSettle(){
   const goal = goalFor(S.day);
   const ok = S.dayCash >= goal;
+
+  /* 连续达标记录 */
+  if (ok){
+    S.st.daysOk++;
+    if (S.st.daysOk > S.st.bestDaysOk) S.st.bestDaysOk = S.st.daysOk;
+  } else {
+    S.st.daysOk = 0;
+  }
+  checkAch();
+
+  /* 通关 */
+  if (ok && S.day >= WIN_DAY && !S.won){
+    S.won = true;
+    checkAch();
+    save();
+    showEnding();
+    return;
+  }
+
   let h = '<h2>第 ' + S.day + ' 天 · 打烊</h2>' +
     '<div class="sub">今日营业结算</div>' +
     '<div class="stat-row"><span>营业额</span><b class="' + (ok ? 'good' : 'bad') + '">$' + S.dayCash + '</b></div>' +
     '<div class="stat-row"><span>目标</span><b>$' + goal + '</b></div>' +
     '<div class="stat-row"><span>接待顾客</span><b>' + S.dayServed + ' 位</b></div>' +
+    '<div class="stat-row"><span>流失顾客</span><b>' + S.dayLost + ' 位</b></div>' +
     '<div class="stat-row"><span>最高连击</span><b>×' + S.dayBestCombo + '</b></div>' +
+    '<div class="stat-row"><span>总资产</span><b class="good">$' + Math.round(S.cash) + '</b></div>' +
+    '<div class="stat-row"><span>距离通关</span><b>还差 ' + Math.max(0, WIN_DAY - S.day) + ' 天</b></div>' +
     '<div class="verdict ' + (ok ? 'ok' : 'no') + '">' + (ok ? '达 标' : '未 达 标') + '</div>';
   if (ok){
     h += '<button class="wide" onclick="__toCard()">进入第 ' + (S.day + 1) + ' 天</button>';
@@ -728,6 +946,25 @@ function showSettle(){
   }
   openModal(h);
 }
+
+/* 通关结局 */
+function showEnding(){
+  openModal('<h2 style="text-align:center;font-size:20px;letter-spacing:.2em">街 区 之 王</h2>' +
+    '<div class="sub" style="text-align:center;margin-top:10px;line-height:2">' +
+    '第 ' + WIN_DAY + ' 天，打烊。<br>门口的队伍没散过，整条街都知道你的铁板。<br>' +
+    '你把最后一块铁板擦干净，关灯。</div>' +
+    '<div class="stat-row"><span>总资产</span><b class="good">$' + Math.round(S.cash) + '</b></div>' +
+    '<div class="stat-row"><span>累计服务</span><b>' + S.st.served + ' 位顾客</b></div>' +
+    '<div class="stat-row"><span>最高连击</span><b>×' + S.st.bestCombo + '</b></div>' +
+    '<div class="stat-row"><span>完美火候</span><b>' + S.st.perfect + ' 块</b></div>' +
+    '<div class="stat-row"><span>成就</span><b>' + achCount() + ' / ' + ACHS.length + '</b></div>' +
+    '<button class="wide" onclick="__endless()">继续经营（无尽模式）</button>' +
+    '<button class="wide p" onclick="__toCard()">看看明天</button>');
+}
+window.__endless = function(){
+  closeModal();
+  showCards();
+};
 function toCard(){
   closeModal();
   showCards();
@@ -759,8 +996,11 @@ function takeCard(id){
   S.cards[id] = L(id) + 1;
   S.day++;
   S.retries = 0;
+  if (S.day > S.st.maxDay) S.st.maxDay = S.day;
+  if (Object.keys(S.cards).length >= 8) S.st.cards8 = 1;
   closeModal();
   startDay();
+  checkAch();
   toast('拿到「' + c.name + '」', 'good');
 }
 function retryDay(){
@@ -771,11 +1011,13 @@ function retryDay(){
 function giveUp(){
   closeModal();
   S.phase = 'over';
+  save();
   let h = '<h2>关门大吉</h2><div class="sub">这家店的账本合上了。</div>' +
     '<div class="stat-row"><span>撑到</span><b>第 ' + S.day + ' 天</b></div>' +
-    '<div class="stat-row"><span>总营业额</span><b>$' + S.totalCash + '</b></div>' +
-    '<div class="stat-row"><span>接待顾客</span><b>' + S.dayServed + ' 位</b></div>' +
-    '<div class="stat-row"><span>最高连击</span><b>×' + S.dayBestCombo + '</b></div>' +
+    '<div class="stat-row"><span>总资产</span><b>$' + Math.round(S.cash) + '</b></div>' +
+    '<div class="stat-row"><span>累计服务</span><b>' + S.st.served + ' 位</b></div>' +
+    '<div class="stat-row"><span>最高连击</span><b>×' + S.st.bestCombo + '</b></div>' +
+    '<div class="stat-row"><span>成就</span><b>' + achCount() + ' / ' + ACHS.length + '</b></div>' +
     '<button class="wide" onclick="__restart()">再开一家</button>';
   openModal(h);
 }
@@ -785,6 +1027,8 @@ window.__giveup = giveUp;
 window.__restart = function(){
   closeModal();
   S = newState();
+  queueSig = '';
+  plateSig = '';
   grillInit();
   startDay();
 };
@@ -794,6 +1038,8 @@ window.__restart = function(){
    ========================================================= */
 const plate = $('plate');
 let plateSig = '';
+let plateCount = 0;
+let seqSig = '';
 
 function renderAll(){
   renderQueue();
@@ -804,26 +1050,78 @@ function renderAll(){
   renderInv();
   renderTop();
   const c = activeCustomer();
-  $('btn-serve').disabled = !(c && S.build.length === c.order.length);
+  const can = !!(c && S.build.length === c.order.length);
+  const sb = $('btn-serve');
+  if (sb._on !== can){ sb._on = can; sb.disabled = !can; }
 }
 
+function layerEl(g){
+  const d = document.createElement('div');
+  d.className = 'layer ' + ING[g].cls;
+  return d;
+}
+function renderPlate(){
+  const sig = S.build.join(',');
+  if (sig === plateSig) return;
+
+  // 只在「追加了一层」时补一个元素，避免整堆重播动画
+  const isAppend = plateCount > 0 && plateSig !== '' &&
+    S.build.length === plateCount + 1 &&
+    S.build.slice(0, plateCount).join(',') === plateSig;
+
+  if (isAppend){
+    // column-reverse：先出现的子元素在底部，新层追加到末尾 = 视觉最上方
+    plate.appendChild(layerEl(S.build[plateCount]));
+  } else {
+    plate.innerHTML = '';
+    const sh = document.createElement('div');
+    sh.className = 'shadow';
+    plate.appendChild(sh);                                   // 影子在最底
+    for (let i = 0; i < S.build.length; i++) plate.appendChild(layerEl(S.build[i]));
+  }
+  plateSig = sig;
+  plateCount = S.build.length;
+}
+
+let topSig = '';
 function renderTop(){
-  $('dayv').textContent = S.day + ' 天';
-  $('cashv').textContent = '$' + S.dayCash;
-  $('cashv').classList.toggle('hit', S.dayCash >= goalFor(S.day));
-  $('goalv').textContent = '$' + goalFor(S.day);
-  $('combov').textContent = '×' + S.combo;
-  $('combo').classList.toggle('hot', S.combo >= 3);
+  const sig = S.day + '|' + Math.floor(S.dayCash) + '|' + Math.floor(S.cash) + '|' +
+    S.combo + '|' + S.spawned + '|' + S.customers.length + '|' + S.dayTotal;
+  if (sig === topSig) return;
+  topSig = sig;
+
+  setTxt($('dayv'), S.day + ' 天');
+  setTxt($('bankv'), '$' + fmtMoney(S.cash));
+  const goal = goalFor(S.day);
+  const met = S.dayCash >= goal;
+  setTxt($('cashv'), '$' + fmtMoney(S.dayCash) + ' / $' + fmtMoney(goal));
+  if ($('cashv')._hit !== met){ $('cashv')._hit = met; $('cashv').classList.toggle('hit', met); }
+  setTxt($('combov'), '×' + S.combo);
+  const hot = S.combo >= 3;
+  if ($('combo')._hot !== hot){ $('combo')._hot = hot; $('combo').classList.toggle('hot', hot); }
   const done = (S.spawned - S.customers.length);
-  $('qcount').textContent = done + '/' + S.dayTotal;
-  $('daybar').style.width = (S.dayTotal ? done / S.dayTotal * 100 : 0) + '%';
+  setTxt($('qcount'), done + '/' + S.dayTotal);
+  const pct = Math.round(S.dayTotal ? clamp(done / S.dayTotal, 0, 1) * 100 : 0);
+  const bar = $('daybar');
+  if (bar && bar._p !== pct){ bar._p = pct; bar.style.width = pct + '%'; }
+}
+function setTxt(el, t){
+  if (!el) return;
+  if (el._t === t) return;
+  el._t = t;
+  el.textContent = t;
+}
+function fmtMoney(n){
+  n = Math.floor(n);
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e5) return (n / 1000).toFixed(0) + 'k';
+  return String(n);
 }
 
 let queueSig = '';
 function renderQueue(){
-  const sig = S.customers.map(function(c){ return c.id; }).join(',') +
-    '#' + S.activeId + '#' + S.build.length + '#' + S.dayTotal + '#' + S.spawned;
-  if (sig === queueSig) return;
+  const sig = S.customers.map(function(c){ return c.id; }).join(',') + '#' + S.activeId;
+  if (sig === queueSig){ updateQueueLayers(); return; }
   queueSig = sig;
 
   const box = $('queue');
@@ -831,27 +1129,43 @@ function renderQueue(){
     (S.spawned - S.customers.length) + '/' + S.dayTotal + '</span></div>';
   h += S.customers.map(function(c){
     const active = c.id === S.activeId;
-    const order = c.order.map(function(g, i){
-      let cl = 'lay';
-      if (i < S.build.length && active) cl += ' done';
-      else if (i === S.build.length && active) cl += ' next';
-      return '<span class="' + cl + '" style="background:' + ING[g].col + '">' +
-        ING[g].e + '</span>';
+    const order = c.order.map(function(g){
+      return '<span class="lay" style="background:' + ING[g].col + '">' + ING[g].e + '</span>';
     }).join('');
     return '<div class="ticket' + (active ? ' active' : '') +
+      (c.sp ? ' sp' : '') + (c.slam ? ' slam' : '') +
       '" data-cid="' + c.id + '">' +
       '<div class="tk-top"><span class="tk-face">' + c.face + '</span>' +
       '<span class="tk-name">' + c.name + '</span>' +
+      (c.tag ? '<span class="tag">' + c.tag + '</span>' : '') +
       '<span class="tk-price">$' + c.price + '</span></div>' +
       '<div class="tk-order">' + order + '</div>' +
       '<div class="pat"><i data-pat="' + c.id + '"></i></div></div>';
   }).join('');
   if (!S.customers.length) h += '<div style="font-size:11px;color:#9c8877;text-align:center;padding:16px 4px">等客人上门…</div>';
   box.innerHTML = h;
-  for (let i = 0; i < box.children.length; i++){
-    if (box.children[i].dataset && box.children[i].dataset.cid) box.children[i]._pat = null;
-  }
+  S.customers.forEach(function(c){ c.slam = false; });
+  updateQueueLayers();
   updatePatience();
+}
+
+/* 只改图层的高亮状态，不重建 DOM */
+function updateQueueLayers(){
+  const box = $('queue');
+  const act = activeCustomer();
+  const n = act ? S.build.length : -1;
+  for (let i = 0; i < box.children.length; i++){
+    const tk = box.children[i];
+    if (!tk.dataset || !tk.dataset.cid) continue;
+    const isActive = +tk.dataset.cid === S.activeId;
+    const lays = tk.querySelectorAll('.lay');
+    for (let k = 0; k < lays.length; k++){
+      const done = isActive && k < n;
+      const next = isActive && k === n;
+      if (lays[k]._d !== done){ lays[k]._d = done; lays[k].classList.toggle('done', done); }
+      if (lays[k]._n !== next){ lays[k]._n = next; lays[k].classList.toggle('next', next); }
+    }
+  }
 }
 
 /* 耐心条：只在数值真的变了才写 DOM */
@@ -886,24 +1200,23 @@ function renderSeq(){
   const c = activeCustomer();
   const box = $('seq');
   if (!c){
-    box.innerHTML = '<span class="hint">点左边订单开始做</span>';
+    if (seqSig !== 'none'){ seqSig = 'none'; box.innerHTML = '<span class="hint">点左边订单开始做</span>'; }
     return;
   }
-  box.innerHTML = c.order.map(function(g, i){
-    let cl = 'sl';
-    if (i < S.build.length) cl += ' done';
-    else if (i === S.build.length) cl += ' next';
-    return '<span class="' + cl + '" style="background:' + ING[g].col + '">' + ING[g].e + '</span>';
-  }).join('');
-}
-
-function renderPlate(){
-  const sig = S.build.join(',');
-  if (sig === plateSig) return;
-  plateSig = sig;
-  let h = '';
-  for (const g of S.build) h += '<div class="layer ' + ING[g].cls + '"></div>';
-  plate.innerHTML = h + '<div class="shadow"></div>';
+  const key = c.id + ':' + c.order.join(',');
+  if (seqSig !== key){
+    seqSig = key;
+    box.innerHTML = c.order.map(function(g){
+      return '<span class="sl" style="background:' + ING[g].col + '">' + ING[g].e + '</span>';
+    }).join('');
+  }
+  const els = box.children;
+  for (let i = 0; i < els.length; i++){
+    const done = i < S.build.length;
+    const next = i === S.build.length;
+    if (els[i]._d !== done){ els[i]._d = done; els[i].classList.toggle('done', done); }
+    if (els[i]._n !== next){ els[i]._n = next; els[i].classList.toggle('next', next); }
+  }
 }
 
 function renderGrill(){
@@ -920,20 +1233,30 @@ function renderGrill(){
         '<div class="bar"><div class="safe"></div><div class="fill"></div></div>';
       box.appendChild(el);
     }
+    grillSafeSig = '';
   }
+  const pz = perfectZone();
+  const safeSig = pz[0].toFixed(3) + '|' + pz[1].toFixed(3);
+  const writeSafe = safeSig !== grillSafeSig;
+  if (writeSafe) grillSafeSig = safeSig;
+
   for (let i = 0; i < S.grill.length; i++){
     const el = box.children[i];
-    const slot = S.grill[i];
-    const has = !!slot;
-    el.classList.toggle('has', has);
-    el.querySelector('.plus').style.display = has ? 'none' : 'block';
-    el.querySelector('.meal').style.display = has ? 'block' : 'none';
-    const pz = perfectZone();
-    const safe = el.querySelector('.safe');
-    safe.style.left = (pz[0] / GRILL.max * 100) + '%';
-    safe.style.width = ((pz[1] - pz[0]) / GRILL.max * 100) + '%';
+    const has = !!S.grill[i];
+    if (el._has !== has){
+      el._has = has;
+      el.classList.toggle('has', has);
+      el.querySelector('.plus').style.display = has ? 'none' : 'block';
+      el.querySelector('.meal').style.display = has ? 'block' : 'none';
+    }
+    if (writeSafe){
+      const safe = el.querySelector('.safe');
+      safe.style.left = (pz[0] / GRILL.max * 100) + '%';
+      safe.style.width = ((pz[1] - pz[0]) / GRILL.max * 100) + '%';
+    }
   }
 }
+let grillSafeSig = '';
 
 function renderIngs(){
   const box = $('ings');
@@ -947,11 +1270,12 @@ function renderIngs(){
     }).join('');
   }
   const c = activeCustomer();
-  const need = c ? c.order[S.build.length] : null;
+  const ready = !c || S.build.length >= c.order.length;
   [].forEach.call(box.children, function(b){
     const g = b.dataset.ing;
     const av = g === 'bacon' ? C('bacon') : g === 'tomato' ? C('tomato') : true;
-    b.disabled = !av || !c || S.build.length >= c.order.length;
+    const dis = !av || ready;
+    if (b._d !== dis){ b._d = dis; b.disabled = dis; }
   });
 }
 
@@ -959,6 +1283,9 @@ function renderInv(){
   const g = S.stock.filter(function(q){ return q === 'good'; }).length;
   const r = S.stock.filter(function(q){ return q === 'raw'; }).length;
   const o = S.stock.filter(function(q){ return q === 'over'; }).length;
+  const sig = g + '|' + o + '|' + r;
+  if (sig === invSig) return;
+  invSig = sig;
   let h = '';
   if (g) h += '<span>完美 <b>' + g + '</b></span>';
   if (o) h += '<span>过火 <span class="raw">' + o + '</span></span>';
@@ -966,6 +1293,7 @@ function renderInv(){
   if (!h) h = '<span>烤架上的肉饼点一下就取下来</span>';
   $('inv').innerHTML = h;
 }
+let invSig = '';
 
 /* 每帧刷新烤架进度（只写变化的值，避免持续重排） */
 function tickGrill(){
@@ -1028,7 +1356,7 @@ function tickGrill(){
 /* =========================================================
    11. 主循环
    ========================================================= */
-let lastUI = 0;
+let lastUI = 0, lastAch = 0;
 function loop(){
   requestAnimationFrame(loop);
   const now = Date.now();
@@ -1052,6 +1380,7 @@ function loop(){
       S.combo = 0;
       S.lost++;
       if (c.id === S.activeId){ S.activeId = null; S.build = []; S.buildQ = []; }
+      S.dayLost++;
       toast(c.name + ' 等太久走了…', 'bad');
       beep(130, .2, 'sawtooth', .05);
       changed = true;
@@ -1077,11 +1406,20 @@ function loop(){
     lastUI = now;
     tickGrill();
     updatePatience();
+    renderTop();
     const c = activeCustomer();
     const canServe = !!(c && S.build.length === c.order.length);
     const sb = $('btn-serve');
     if (sb._on !== canServe){ sb._on = canServe; sb.disabled = !canServe; }
     if (!S.customers.length && S.spawned >= S.dayTotal) checkDayEnd();
+  }
+  // 成就检查降频到 ~2 次/秒
+  if (now - lastAch > 500){
+    lastAch = now;
+    checkAch();
+    const ac = achCount();
+    const t = '成就 ' + ac + '/' + ACHS.length + '（收入 +' + ac + '%）';
+    if ($('btn-ach') && $('btn-ach')._t !== t){ $('btn-ach')._t = t; $('btn-ach').title = t; }
   }
 }
 
@@ -1113,6 +1451,27 @@ $('ings').addEventListener('click', function(e){
 $('btn-serve').addEventListener('click', serve);
 $('btn-clear').addEventListener('click', clearPlate);
 $('btn-set').addEventListener('click', openSettings);
+$('btn-ach').addEventListener('click', openAch);
+
+/* 成就面板 */
+function openAch(){
+  checkAch();
+  const n = achCount();
+  let h = '<h2>成就 <span style="font-size:12px;color:#9c8877;font-weight:400">' +
+    n + ' / ' + ACHS.length + '</span></h2>' +
+    '<div class="sub">每达成 1 项，之后所有收入 +1%（当前 +' + n + '%）。</div>' +
+    '<div class="achbar"><i style="width:' + (n / ACHS.length * 100) + '%"></i></div>';
+  h += ACHS.map(function(a){
+    const on = !!S.ach[a.id];
+    return '<div class="achrow' + (on ? ' on' : '') + '">' +
+      '<span class="ai">' + (on ? '🏆' : '🔒') + '</span>' +
+      '<span><span class="an">' + (on ? a.name : '？？？') + '</span>' +
+      '<span class="ad">' + a.desc + '</span></span>' +
+      '<span class="am">' + (on ? '已达成' : '') + '</span></div>';
+  }).join('');
+  h += '<button class="wide p" onclick="__closeModal()">关闭</button>';
+  openModal(h);
+}
 
 /* 键盘 1-7 放料，空格出餐 */
 document.addEventListener('keydown', function(e){
@@ -1139,9 +1498,13 @@ $('modal').addEventListener('click', function(e){
 });
 
 function openSettings(){
-  openModal('<h2>设置</h2><div class="sub">这局已经开到第 ' + S.day + ' 天，总营业额 $' + S.totalCash + '。</div>' +
+  openModal('<h2>设置</h2><div class="sub">第 ' + S.day + ' 天 · 总资产 $' + Math.round(S.cash) +
+    ' · 成就 ' + achCount() + '/' + ACHS.length + '</div>' +
     '<div class="stat-row"><span>音效</span><b>' + (S.sound ? '开' : '关') + '</b></div>' +
+    '<div class="stat-row"><span>自动存档</span><b class="good">每 4 秒</b></div>' +
     '<button class="wide" onclick="__toggleSound()">' + (S.sound ? '关掉音效' : '打开音效') + '</button>' +
+    '<button class="wide p" onclick="__export()">导出存档</button>' +
+    '<button class="wide p" onclick="__import()">导入存档</button>' +
     '<button class="wide p" onclick="__closeModal()">继续营业</button>' +
     '<button class="wide p" onclick="__restart()">重开一家新店</button>');
 }
@@ -1150,6 +1513,49 @@ window.__toggleSound = function(){
   S.sound = !S.sound;
   save();
   openSettings();
+};
+window.__export = function(){
+  const raw = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  openModal('<h2>存档</h2><div class="sub">复制这段文本保存，换设备时用「导入存档」还原。</div>' +
+    '<textarea id="savebox" spellcheck="false" style="width:100%;height:120px;background:#0b120c;' +
+    'border:1px solid rgba(240,190,120,.2);border-radius:9px;color:#f5ece0;padding:9px;' +
+    'font-size:11px;font-family:ui-monospace,monospace;resize:vertical"></textarea>' +
+    '<button class="wide" onclick="__copy()">复制</button>' +
+    '<button class="wide p" onclick="__closeModal()">关闭</button>');
+  const box = $('savebox');
+  if (box) box.value = raw;
+};
+window.__copy = function(){
+  const b = $('savebox');
+  if (!b) return;
+  b.select();
+  try { document.execCommand('copy'); toast('已复制', 'good'); }
+  catch(e){ toast('复制失败，请手动选中', 'bad'); }
+};
+window.__import = function(){
+  openModal('<h2>导入存档</h2><div class="sub">粘贴之前导出的存档文本。</div>' +
+    '<textarea id="savebox" spellcheck="false" style="width:100%;height:120px;background:#0b120c;' +
+    'border:1px solid rgba(240,190,120,.2);border-radius:9px;color:#f5ece0;padding:9px;' +
+    'font-size:11px;font-family:ui-monospace,monospace;resize:vertical"></textarea>' +
+    '<button class="wide" onclick="__doImport()">导入</button>' +
+    '<button class="wide p" onclick="__closeModal()">取消</button>');
+};
+window.__doImport = function(){
+  const b = $('savebox');
+  if (!b) return;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(b.value.trim()))));
+    if (!d || !d.day) throw new Error('bad');
+    S = Object.assign(newState(), d);
+    S.cards = Object.assign({}, d.cards || {});
+    S.ach = Object.assign({}, d.ach || {});
+    S.st = Object.assign(newState().st, d.st || {});
+    S.lastTick = Date.now();
+    save();
+    closeModal();
+    boot2();
+    toast('存档已导入', 'good');
+  } catch(e){ toast('存档格式有误', 'bad'); }
 };
 
 /* =========================================================
@@ -1166,6 +1572,8 @@ function load(){
     if (!d || !d.day) return false;
     S = Object.assign(newState(), d);
     S.cards = Object.assign({}, d.cards || {});
+    S.ach = Object.assign({}, d.ach || {});
+    S.st = Object.assign(newState().st, d.st || {});
     S.customers = Array.isArray(d.customers) ? d.customers : [];
     S.stock = Array.isArray(d.stock) ? d.stock : [];
     S.grill = Array.isArray(d.grill) ? d.grill : [];
@@ -1176,22 +1584,32 @@ function load(){
 /* =========================================================
    15. 启动
    ========================================================= */
+function boot2(){
+  grillInit();
+  queueSig = '';
+  plateSig = '';
+  renderAll();
+  renderTop();
+}
+
 function boot(){
   const had = load();
-  if (had && S.phase === 'day' && S.dayTotal){
-    // 续上：清掉旧订单，重新开始这一天
-    startDay();
-    toast('继续第 ' + S.day + ' 天');
-  } else if (had && S.phase === 'settle'){
-    grillInit();
-    renderAll();
-    renderTop();
-    showSettle();
+  if (had){
+    S.lastTick = Date.now();
+    if (S.phase === 'day' && S.dayTotal){
+      resumeDay();                 // 续上当天，不清营业额
+    } else if (S.phase === 'settle'){
+      boot2();
+      showSettle();
+    } else {
+      boot2();
+      startDay();
+    }
+    if (S.won) toast('街区之王 · 第 ' + S.day + ' 天');
   } else {
     startDay();
   }
-  grillInit();
-  renderAll();
+  boot2();
   requestAnimationFrame(loop);
   setInterval(save, 4000);
 }
@@ -1201,7 +1619,19 @@ window.addEventListener('beforeunload', save);
 
 boot();
 window.__game = { get S(){ return S; }, save: save, startDay: startDay, serve: serve,
-  addIng: addIng, checkDayEnd: checkDayEnd };
+  addIng: addIng, checkDayEnd: checkDayEnd, renderAll: renderAll, checkAch: checkAch,
+  specials: SPECIALS,
+  spawnOne: spawnCustomer,
+  /* 调试：直接丢一只怪客进来 */
+  forceSpecial: function(id){
+    const sp = SPECIALS.find(function(x){ return x.id === id; });
+    if (!sp) return null;
+    const c = makeSpecial(sp);
+    S.customers.push(c);
+    queueSig = '';
+    renderAll();
+    return c;
+  } };
 })();
 </script>
 </body>
